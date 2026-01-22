@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNA Codon Binary Search Tree - Educational Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+        
+        h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        h3 {
+            color: #4a5568;
+            margin: 15px 0 10px 0;
+            font-size: 1.2em;
+        }
+        
+        .info-box {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+        
+        input[type="text"], 
+        input[type="number"], 
+        select, 
+        textarea {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #718096;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        #svgContainer {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: auto;
+            min-height: 600px;
+            max-height: 800px;
+            padding: 20px;
+        }
+        
+        svg {
+            display: block;
+        }
+        
+        .tree-node {
+            cursor: pointer;
+        }
+        
+        .tree-node circle {
+            transition: fill 0.3s, r 0.3s;
+        }
+        
+        .tree-node:hover circle {
+            fill: #fef5e7 !important;
+            r: 22;
+        }
+        
+        .tree-node text {
+            pointer-events: none;
+        }
+        
+        .tree-edge {
+            stroke: #cbd5e0;
+            stroke-width: 2;
+        }
+        
+        .base-a { color: #e53e3e; }
+        .base-t { color: #38b2ac; }
+        .base-g { color: #ed8936; }
+        .base-c { color: #3182ce; }
+        
+        .codon-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .codon-badge {
+            padding: 8px 12px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1em;
+        }
+        
+        .search-controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .search-result {
+            background: #c6f6d5;
+            border: 2px solid #48bb78;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+        
+        .traversal-output {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+        }
+        
+        @keyframes highlight {
+            0%, 100% { fill: #667eea; }
+            50% { fill: #f6ad55; }
+        }
+        
+        .highlight-node circle {
+            animation: highlight 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 DNA Codon Binary Search Tree</h1>
+            <p class="subtitle">Educational Tool for Tree Structures and Search Algorithms</p>
+        </header>
+        
+        <div class="content">
+            <!-- Input Section -->
+            <div class="section">
+                <h2>1. Input DNA Sequence</h2>
+                
+                <div class="info-box">
+                    <strong>What is this tool?</strong> This tool breaks DNA into codons (3-base groups), 
+                    assigns each codon a score using a lookup table, then builds a <strong>Binary Search Tree (BST)</strong> 
+                    where codons are arranged by score. Left children have smaller scores, right children have larger scores.
+                </div>
+                
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="dnaInput">DNA Sequence (A, T, G, C only):</label>
+                        <textarea id="dnaInput" placeholder="Enter DNA sequence...">ATGCGTACGTTTAAACCCGGGATGATGCTATGAACGTACGTAGCTAGCTA</textarea>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="scoringMethod">Scoring Method:</label>
+                        <select id="scoringMethod">
+                            <option value="gc">GC Content (0-3 scale)</option>
+                            <option value="hydropathy">Amino Acid Hydropathy</option>
+                            <option value="lexicographic">Lexicographic Order</option>
+                            <option value="custom">Custom Lookup Table</option>
+                            <option value="random">Random Scores (demo)</option>
+                        </select>
+                        <small style="color:#718096; margin-top:5px;">
+                            Different scoring methods rank codons differently
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="control-group" id="customLUTSection" style="display:none; margin-top:15px;">
+                    <label for="customLUT">Custom Lookup Table (CODON SCORE format):</label>
+                    <textarea id="customLUT" placeholder="ATG 1.5&#10;TGC 2.3&#10;GCA 0.8"></textarea>
+                </div>
+                
+                <div class="controls-grid" style="margin-top:15px;">
+                    <div class="control-group">
+                        <label for="tieBreak">Tie-Breaking Rule (when scores equal):</label>
+                        <select id="tieBreak">
+                            <option value="lexicographic">Lexicographic (ABC order)</option>
+                            <option value="stable">Stable (insertion order)</option>
+                            <option value="right">Always right branch</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="duplicateHandling">Duplicate Codon Handling:</label>
+                        <select id="duplicateHandling">
+                            <option value="insert">Insert all (show duplicates)</option>
+                            <option value="count">Count occurrences (single node)</option>
+                            <option value="skip">Skip duplicates</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="margin-top:20px;">
+                    <button onclick="buildTree()">Build Binary Search Tree</button>
+                    <button class="secondary" onclick="loadExample()">Load Example DNA</button>
+                </div>
+                
+                <div id="codonDisplay"></div>
+            </div>
+            
+            <!-- Statistics Section -->
+            <div class="section">
+                <h2>2. Tree Statistics</h2>
+                <div class="stats" id="stats"></div>
+            </div>
+            
+            <!-- Visualization Section -->
+            <div class="section">
+                <h2>3. Tree Visualization</h2>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-box" style="background:#e8f5e9;"></div>
+                        <span>START codon (ATG)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background:#ffebee;"></div>
+                        <span>STOP codon (TAA, TAG, TGA)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box" style="background:#f7f7f7;"></div>
+                        <span>Regular codon</span>
+                    </div>
+                </div>
+                
+                <div id="svgContainer">
+                    <svg id="treeSVG"></svg>
+                </div>
+                
+                <div class="info-box">
+                    <strong>How to read the tree:</strong> Each node shows the codon and its score in parentheses. 
+                    Numbers below nodes show left/right subtree sizes. Hover over nodes for details.
+                </div>
+            </div>
+            
+            <!-- Search Section -->
+            <div class="section">
+                <h2>4. Tree Search & Traversal</h2>
+                
+                <div class="search-controls">
+                    <h3>Search for Codon</h3>
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label for="searchCodon">Codon to search:</label>
+                            <input type="text" id="searchCodon" placeholder="ATG" maxlength="3" 
+                                   style="text-transform:uppercase;">
+                        </div>
+                        <div style="display:flex; align-items:flex-end;">
+                            <button onclick="searchCodon()">Search in Tree</button>
+                        </div>
+                    </div>
+                    <div id="searchResult"></div>
+                </div>
+                
+                <div class="search-controls">
+                    <h3>Tree Traversals</h3>
+                    <p style="color:#718096; margin-bottom:15px;">
+                        Different ways to visit all nodes in the tree:
+                    </p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button onclick="traverseTree('inorder')">In-Order (sorted)</button>
+                        <button onclick="traverseTree('preorder')">Pre-Order</button>
+                        <button onclick="traverseTree('postorder')">Post-Order</button>
+                        <button onclick="traverseTree('level')">Level-Order (BFS)</button>
+                    </div>
+                    <div id="traversalResult"></div>
+                </div>
+            </div>
+            
+            <!-- Educational Content -->
+            <div class="section">
+                <h2>5. Understanding Binary Search Trees</h2>
+                
+                <div class="info-box">
+                    <h3 style="margin-top:0;">What is a Binary Search Tree?</h3>
+                    <p>A <strong>Binary Search Tree (BST)</strong> is a data structure where:</p>
+                    <ul style="margin-left:25px; margin-top:10px; line-height:1.8;">
+                        <li>Each node has at most two children (left and right)</li>
+                        <li>All values in the left subtree are less than the node's value</li>
+                        <li>All values in the right subtree are greater than the node's value</li>
+                        <li>This property holds recursively for all subtrees</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h3 style="margin-top:0;">Why use BSTs for DNA analysis?</h3>
+                    <ul style="margin-left:25px; line-height:1.8;">
+                        <li><strong>Efficient searching:</strong> O(log n) average time for balanced trees</li>
+                        <li><strong>Sorted order:</strong> In-order traversal gives sorted sequence</li>
+                        <li><strong>Range queries:</strong> Find all codons within a score range</li>
+                        <li><strong>Dynamic updates:</strong> Easy to add new codons as discovered</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h3 style="margin-top:0;">Scoring Methods Explained</h3>
+                    <ul style="margin-left:25px; line-height:1.8;">
+                        <li><strong>GC Content:</strong> Counts G and C bases (0-3). Higher GC = more stable DNA</li>
+                        <li><strong>Hydropathy:</strong> Based on amino acid properties (hydrophobic vs hydrophilic)</li>
+                        <li><strong>Lexicographic:</strong> Alphabetical ordering (AAA=0, TTT=63)</li>
+                        <li><strong>Custom:</strong> Define your own scoring based on specific research needs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let treeRoot = null;
+        let codons = [];
+        let scores = new Map();
+        let codonNodes = new Map();
+        
+        // Codon scoring methods
+        const GENETIC_CODE = {
+            'TTT': 'Phe', 'TTC': 'Phe', 'TTA': 'Leu', 'TTG': 'Leu',
+            'TCT': 'Ser', 'TCC': 'Ser', 'TCA': 'Ser', 'TCG': 'Ser',
+            'TAT': 'Tyr', 'TAC': 'Tyr', 'TAA': 'STOP', 'TAG': 'STOP',
+            'TGT': 'Cys', 'TGC': 'Cys', 'TGA': 'STOP', 'TGG': 'Trp',
+            
+            'CTT': 'Leu', 'CTC': 'Leu', 'CTA': 'Leu', 'CTG': 'Leu',
+            'CCT': 'Pro', 'CCC': 'Pro', 'CCA': 'Pro', 'CCG': 'Pro',
+            'CAT': 'His', 'CAC': 'His', 'CAA': 'Gln', 'CAG': 'Gln',
+            'CGT': 'Arg', 'CGC': 'Arg', 'CGA': 'Arg', 'CGG': 'Arg',
+            
+            'ATT': 'Ile', 'ATC': 'Ile', 'ATA': 'Ile', 'ATG': 'Met',
+            'ACT': 'Thr', 'ACC': 'Thr', 'ACA': 'Thr', 'ACG': 'Thr',
+            'AAT': 'Asn', 'AAC': 'Asn', 'AAA': 'Lys', 'AAG': 'Lys',
+            'AGT': 'Ser', 'AGC': 'Ser', 'AGA': 'Arg', 'AGG': 'Arg',
+            
+            'GTT': 'Val', 'GTC': 'Val', 'GTA': 'Val', 'GTG': 'Val',
+            'GCT': 'Ala', 'GCC': 'Ala', 'GCA': 'Ala', 'GCG': 'Ala',
+            'GAT': 'Asp', 'GAC': 'Asp', 'GAA': 'Glu', 'GAG': 'Glu',
+            'GGT': 'Gly', 'GGC': 'Gly', 'GGA': 'Gly', 'GGG': 'Gly'
+        };
+        
+        // Hydropathy index (Kyte-Doolittle scale)
+        const HYDROPATHY = {
+            'Ile': 4.5, 'Val': 4.2, 'Leu': 3.8, 'Phe': 2.8, 'Cys': 2.5,
+            'Met': 1.9, 'Ala': 1.8, 'Gly': -0.4, 'Thr': -0.7, 'Ser': -0.8,
+            'Trp': -0.9, 'Tyr': -1.3, 'Pro': -1.6, 'His': -3.2, 'Glu': -3.5,
+            'Gln': -3.5, 'Asp': -3.5, 'Asn': -3.5, 'Lys': -3.9, 'Arg': -4.5,
+            'STOP': 0
+        };
+        
+        function calculateScore(codon, method) {
+            switch(method) {
+                case 'gc':
+                    return (codon.match(/[GC]/g) || []).length;
+                    
+                case 'hydropathy':
+                    const aa = GENETIC_CODE[codon];
+                    return HYDROPATHY[aa] || 0;
+                    
+                case 'lexicographic':
+                    const bases = {'A': 0, 'C': 1, 'G': 2, 'T': 3};
+                    return bases[codon[0]] * 16 + bases[codon[1]] * 4 + bases[codon[2]];
+                    
+                case 'custom':
+                    const customLUT = parseCustomLUT();
+                    return customLUT.get(codon) || 0;
+                    
+                case 'random':
+                    return Math.random() * 10;
+                    
+                default:
+                    return 0;
+            }
+        }
+        
+        function parseCustomLUT() {
+            const lut = new Map();
+            const text = document.getElementById('customLUT').value;
+            const lines = text.split('\n');
+            
+            for (const line of lines) {
+                const parts = line.trim().split(/[\s,]+/);
+                if (parts.length >= 2) {
+                    const codon = parts[0].toUpperCase();
+                    const score = parseFloat(parts[1]);
+                    if (/^[ATGC]{3}$/.test(codon) && !isNaN(score)) {
+                        lut.set(codon, score);
+                    }
+                }
+            }
+            return lut;
+        }
+        
+        // BST Node class
+        class TreeNode {
+            constructor(codon, score, index) {
+                this.codon = codon;
+                this.score = score;
+                this.index = index;
+                this.count = 1;
+                this.left = null;
+                this.right = null;
+            }
+        }
+        
+        // Insert into BST
+        function insertNode(root, node, tieBreak, duplicateHandling) {
+            if (!root) return node;
+            
+            const comparison = compareNodes(node, root, tieBreak);
+            
+            if (comparison === 0 && duplicateHandling === 'count') {
+                root.count++;
+                return root;
+            } else if (comparison === 0 && duplicateHandling === 'skip') {
+                return root;
+            } else if (comparison < 0) {
+                root.left = insertNode(root.left, node, tieBreak, duplicateHandling);
+            } else {
+                root.right = insertNode(root.right, node, tieBreak, duplicateHandling);
+            }
+            
+            return root;
+        }
+        
+        function compareNodes(a, b, tieBreak) {
+            if (a.score < b.score) return -1;
+            if (a.score > b.score) return 1;
+            
+            // Tie-breaking
+            switch(tieBreak) {
+                case 'lexicographic':
+                    return a.codon.localeCompare(b.codon);
+                case 'stable':
+                    return a.index - b.index;
+                case 'right':
+                    return 1;
+                default:
+                    return 0;
+            }
+        }
+        
+        // Build tree from codons
+        function buildTree() {
+            const dna = document.getElementById('dnaInput').value
+                .toUpperCase()
+                .replace(/[^ATGC]/g, '');
+            
+            if (dna.length < 3) {
+                alert('Please enter at least 3 bases (one codon)');
+                return;
+            }
+            
+            // Extract codons
+            codons = [];
+            for (let i = 0; i + 2 < dna.length; i += 3) {
+                codons.push(dna.slice(i, i + 3));
+            }
+            
+            const method = document.getElementById('scoringMethod').value;
+            const tieBreak = document.getElementById('tieBreak').value;
+            const duplicateHandling = document.getElementById('duplicateHandling').value;
+            
+            // Calculate scores
+            scores = new Map();
+            codons.forEach(codon => {
+                scores.set(codon, calculateScore(codon, method));
+            });
+            
+            // Build tree
+            treeRoot = null;
+            codonNodes = new Map();
+            
+            codons.forEach((codon, index) => {
+                const node = new TreeNode(codon, scores.get(codon), index);
+                treeRoot = insertNode(treeRoot, node, tieBreak, duplicateHandling);
+                codonNodes.set(codon, node);
+            });
+            
+            // Display results
+            displayCodons();
+            displayStats();
+            visualizeTree();
+        }
+        
+        function displayCodons() {
+            const container = document.getElementById('codonDisplay');
+            const uniqueCodons = [...new Set(codons)];
+            
+            let html = '<h3>Extracted Codons:</h3><div class="codon-list">';
+            
+            uniqueCodons.slice(0, 20).forEach(codon => {
+                const score = scores.get(codon).toFixed(2);
+                const count = codons.filter(c => c === codon).length;
+                const colored = codon.split('').map(base => 
+                    `<span class="base-${base.toLowerCase()}">${base}</span>`
+                ).join('');
+                
+                html += `<div class="codon-badge" title="Score: ${score}, Count: ${count}">
+                    ${colored} (${score})
+                </div>`;
+            });
+            
+            if (uniqueCodons.length > 20) {
+                html += `<div class="codon-badge">... ${uniqueCodons.length - 20} more</div>`;
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        function displayStats() {
+            const uniqueCodons = new Set(codons).size;
+            const depth = calculateDepth(treeRoot);
+            const nodeCount = countNodes(treeRoot);
+            const startCodons = codons.filter(c => c === 'ATG').length;
+            const stopCodons = codons.filter(c => ['TAA', 'TAG', 'TGA'].includes(c)).length;
+            
+            const statsHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${codons.length}</div>
+                    <div class="stat-label">Total Codons</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${uniqueCodons}</div>
+                    <div class="stat-label">Unique Codons</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${nodeCount}</div>
+                    <div class="stat-label">Tree Nodes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${depth}</div>
+                    <div class="stat-label">Tree Depth</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${startCodons}</div>
+                    <div class="stat-label">START (ATG)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stopCodons}</div>
+                    <div class="stat-label">STOP Codons</div>
+                </div>
+            `;
+            
+            document.getElementById('stats').innerHTML = statsHTML;
+        }
+        
+        function calculateDepth(node) {
+            if (!node) return 0;
+            return 1 + Math.max(calculateDepth(node.left), calculateDepth(node.right));
+        }
+        
+        function countNodes(node) {
+            if (!node) return 0;
+            return 1 + countNodes(node.left) + countNodes(node.right);
+        }
+        
+        // Tree visualization
+        function visualizeTree() {
+            if (!treeRoot) return;
+            
+            const svg = document.getElementById('treeSVG');
+            svg.innerHTML = '';
+            
+            const nodes = [];
+            const edges = [];
+            
+            // Layout tree
+            let xCounter = 0;
+            function layoutTree(node, depth) {
+                if (!node) return;
+                
+                layoutTree(node.left, depth + 1);
+                
+                const x = xCounter++;
+                const y = depth;
+                nodes.push({ node, x, y });
+                
+                if (node.left) edges.push({ from: {x, y}, to: null, left: true });
+                if (node.right) edges.push({ from: {x, y}, to: null, right: true });
+                
+                layoutTree(node.right, depth + 1);
+            }
+            
+            layoutTree(treeRoot, 0);
+            
+            // Calculate dimensions
+            const maxX = Math.max(...nodes.map(n => n.x));
+            const maxY = Math.max(...nodes.map(n => n.y));
+            
+            const margin = 60;
+            const nodeRadius = 20;
+            const xGap = 80;
+            const yGap = 100;
+            
+            const width = margin * 2 + maxX * xGap;
+            const height = margin * 2 + maxY * yGap;
+            
+            svg.setAttribute('width', width);
+            svg.setAttribute('height', height);
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            
+            // Create coordinate map
+            const coordMap = new Map();
+            nodes.forEach(n => {
+                coordMap.set(n.node, {
+                    x: margin + n.x * xGap,
+                    y: margin + n.y * yGap
+                });
+            });
+            
+            // Draw edges
+            nodes.forEach(n => {
+                const from = coordMap.get(n.node);
+                
+                if (n.node.left) {
+                    const to = coordMap.get(n.node.left);
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('class', 'tree-edge');
+                    line.setAttribute('x1', from.x);
+                    line.setAttribute('y1', from.y);
+                    line.setAttribute('x2', to.x);
+                    line.setAttribute('y2', to.y);
+                    svg.appendChild(line);
+                }
+                
+                if (n.node.right) {
+                    const to = coordMap.get(n.node.right);
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('class', 'tree-edge');
+                    line.setAttribute('x1', from.x);
+                    line.setAttribute('y1', from.y);
+                    line.setAttribute('x2', to.x);
+                    line.setAttribute('y2', to.y);
+                    svg.appendChild(line);
+                }
+            });
+            
+            // Draw nodes
+            nodes.forEach(n => {
+                const coord = coordMap.get(n.node);
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'tree-node');
+                g.setAttribute('data-codon', n.node.codon);
+                
+                // Node circle
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', coord.x);
+                circle.setAttribute('cy', coord.y);
+                circle.setAttribute('r', nodeRadius);
+                circle.setAttribute('stroke', '#333');
+                circle.setAttribute('stroke-width', '2');
+                
+                // Color based on codon type
+                let fill = '#f7f7f7';
+                if (n.node.codon === 'ATG') fill = '#e8f5e9';
+                if (['TAA', 'TAG', 'TGA'].includes(n.node.codon)) fill = '#ffebee';
+                circle.setAttribute('fill', fill);
+                
+                // Codon label
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', coord.x);
+                text.setAttribute('y', coord.y - nodeRadius - 5);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '13');
+                text.setAttribute('font-weight', 'bold');
+                text.setAttribute('font-family', 'Courier New');
+                text.textContent = `${n.node.codon}(${n.node.score.toFixed(2)})`;
+                
+                // Count if > 1
+                if (n.node.count > 1) {
+                    const countBadge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    countBadge.setAttribute('x', coord.x);
+                    countBadge.setAttribute('y', coord.y + nodeRadius + 15);
+                    countBadge.setAttribute('text-anchor', 'middle');
+                    countBadge.setAttribute('font-size', '11');
+                    countBadge.setAttribute('fill', '#667eea');
+                    countBadge.textContent = `×${n.node.count}`;
+                    g.appendChild(countBadge);
+                }
+                
+                // Subtree sizes
+                const leftSize = countNodes(n.node.left);
+                const rightSize = countNodes(n.node.right);
+                
+                if (leftSize > 0 || rightSize > 0) {
+                    const sizeText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    sizeText.setAttribute('x', coord.x);
+                    sizeText.setAttribute('y', coord.y + 5);
+                    sizeText.setAttribute('text-anchor', 'middle');
+                    sizeText.setAttribute('font-size', '10');
+                    sizeText.setAttribute('fill', '#666');
+                    sizeText.textContent = `${leftSize}|${rightSize}`;
+                    g.appendChild(sizeText);
+                }
+                
+                // Title for hover
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                title.textContent = `Codon: ${n.node.codon}\nScore: ${n.node.score.toFixed(3)}\nCount: ${n.node.count}\nAA: ${GENETIC_CODE[n.node.codon]}\nLeft children: ${leftSize}\nRight children: ${rightSize}`;
+                
+                g.appendChild(title);
+                g.appendChild(circle);
+                g.appendChild(text);
+                svg.appendChild(g);
+            });
+        }
+        
+        // Search functionality
+        function searchCodon() {
+            const searchTerm = document.getElementById('searchCodon').value.toUpperCase();
+            const resultDiv = document.getElementById('searchResult');
+            
+            if (!/^[ATGC]{3}$/.test(searchTerm)) {
+                resultDiv.innerHTML = '<div class="info-box" style="background:#fed7d7; border-color:#f56565;">Please enter a valid 3-letter codon (A, T, G, C only)</div>';
+                return;
+            }
+            
+            // Clear previous highlights
+            document.querySelectorAll('.highlight-node').forEach(el => {
+                el.classList.remove('highlight-node');
+            });
+            
+            // Search in tree
+            const path = [];
+            let current = treeRoot;
+            let found = false;
+            let comparisons = 0;
+            
+            while (current) {
+                comparisons++;
+                path.push(current.codon);
+                
+                if (current.codon === searchTerm) {
+                    found = true;
+                    break;
+                }
+                
+                const comp = compareNodes(
+                    new TreeNode(searchTerm, scores.get(searchTerm) || 0, 0),
+                    current,
+                    document.getElementById('tieBreak').value
+                );
+                
+                if (comp < 0) {
+                    current = current.left;
+                } else {
+                    current = current.right;
+                }
+            }
+            
+            // Highlight path
+            document.querySelectorAll('.tree-node').forEach(node => {
+                const codon = node.getAttribute('data-codon');
+                if (path.includes(codon)) {
+                    node.classList.add('highlight-node');
+                }
+            });
+            
+            if (found) {
+                const node = codonNodes.get(searchTerm) || current;
+                resultDiv.innerHTML = `
+                    <div class="search-result">
+                        <strong>✓ Found!</strong><br>
+                        Codon: ${searchTerm}<br>
+                        Score: ${node.score.toFixed(3)}<br>
+                        Amino Acid: ${GENETIC_CODE[searchTerm]}<br>
+                        Occurrences: ${node.count}<br>
+                        Comparisons: ${comparisons}<br>
+                        Search path: ${path.join(' → ')}
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="info-box" style="background:#fed7d7; border-color:#f56565;">
+                        <strong>✗ Not found</strong><br>
+                        Codon ${searchTerm} is not in the tree.<br>
+                        Comparisons: ${comparisons}<br>
+                        Search path: ${path.join(' → ')}
+                    </div>
+                `;
+            }
+        }
+        
+        // Tree traversals
+        function traverseTree(type) {
+            const result = [];
+            
+            switch(type) {
+                case 'inorder':
+                    inorderTraversal(treeRoot, result);
+                    break;
+                case 'preorder':
+                    preorderTraversal(treeRoot, result);
+                    break;
+                case 'postorder':
+                    postorderTraversal(treeRoot, result);
+                    break;
+                case 'level':
+                    levelOrderTraversal(treeRoot, result);
+                    break;
+            }
+            
+            const resultDiv = document.getElementById('traversalResult');
+            resultDiv.innerHTML = `
+                <div class="traversal-output">
+                    <strong>${type.charAt(0).toUpperCase() + type.slice(1)} Traversal:</strong><br>
+                    ${result.map(n => `${n.codon}(${n.score.toFixed(2)})`).join(' → ')}
+                </div>
+            `;
+        }
+        
+        function inorderTraversal(node, result) {
+            if (!node) return;
+            inorderTraversal(node.left, result);
+            result.push(node);
+            inorderTraversal(node.right, result);
+        }
+        
+        function preorderTraversal(node, result) {
+            if (!node) return;
+            result.push(node);
+            preorderTraversal(node.left, result);
+            preorderTraversal(node.right, result);
+        }
+        
+        function postorderTraversal(node, result) {
+            if (!node) return;
+            postorderTraversal(node.left, result);
+            postorderTraversal(node.right, result);
+            result.push(node);
+        }
+        
+        function levelOrderTraversal(root, result) {
+            if (!root) return;
+            const queue = [root];
+            
+            while (queue.length > 0) {
+                const node = queue.shift();
+                result.push(node);
+                if (node.left) queue.push(node.left);
+                if (node.right) queue.push(node.right);
+            }
+        }
+        
+        // Example DNA sequences
+        function loadExample() {
+            const examples = [
+                'ATGCGTACGTTTAAACCCGGGATGATGCTATGAACGTACGTAGCTAGCTA',
+                'ATGAAATTTCCCGGGTTTAAAGGGCCCTAA',
+                'ATGATGATGATGCCCGGGAAATTTGCAGCATGA'
+            ];
+            
+            const random = examples[Math.floor(Math.random() * examples.length)];
+            document.getElementById('dnaInput').value = random;
+            buildTree();
+        }
+        
+        // Show/hide custom LUT section
+        document.getElementById('scoringMethod').addEventListener('change', function() {
+            const customSection = document.getElementById('customLUTSection');
+            customSection.style.display = this.value === 'custom' ? 'block' : 'none';
+        });
+        
+        // Initialize
+        window.onload = function() {
+            buildTree();
+        };
+    </script>
+</body>
+</html>
